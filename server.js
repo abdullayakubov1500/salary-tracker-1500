@@ -140,13 +140,13 @@ function createRequestHandler(db) {
     const method = req.method || "GET";
     const isSecure = req.headers["x-forwarded-proto"] === "https" || Boolean(req.socket && req.socket.encrypted);
 
-    if (method === "GET" && Object.prototype.hasOwnProperty.call(STATIC_FILES, pathname)) {
+    if ((method === "GET" || method === "HEAD") && Object.prototype.hasOwnProperty.call(STATIC_FILES, pathname)) {
       const entry = STATIC_FILES[pathname];
       const filePath = path.join(__dirname, "public", entry.file);
       try {
         const content = fs.readFileSync(filePath);
         res.writeHead(200, { "Content-Type": entry.mime });
-        res.end(content);
+        res.end(method === "HEAD" ? undefined : content);
       } catch {
         sendJson(res, 404, { error: "File not found" });
       }
