@@ -57,8 +57,9 @@ function parseCookies(req) {
   return out;
 }
 
-function makeSessionCookie(token, maxAgeSec = SESSION_MAX_AGE_SEC) {
-  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSec}`;
+function makeSessionCookie(token, maxAgeSec = SESSION_MAX_AGE_SEC, isSecure = false) {
+  const sec = isSecure ? "; Secure" : "";
+  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${maxAgeSec}${sec}`;
 }
 
 function isValidISODate(str) {
@@ -132,15 +133,16 @@ function readJsonBody(req) {
   });
 }
 
-function createAppServer(db) {
-  const server = http.createServer(async (req, res) => {
+function createRequestHandler(db) {
+  return async (req, res) => {
     const urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     const pathname = urlObj.pathname;
     const method = req.method || "GET";
+    const isSecure = req.headers["x-forwarded-proto"] === "https" || Boolean(req.socket && req.socket.encrypted);
 
     if (method === "GET" && Object.prototype.hasOwnProperty.call(STATIC_FILES, pathname)) {
       const entry = STATIC_FILES[pathname];
-      const filePath = path.join(__dirname, entry.file);
+      const filePath = path.join(__dirname, "public", entry.file);
       try {
         const content = fs.readFileSync(filePath);
         res.writeHead(200, { "Content-Type": entry.mime });
@@ -190,7 +192,7 @@ function createAppServer(db) {
           res,
           201,
           { user: { id: user.id, username: user.username } },
-          { "Set-Cookie": makeSessionCookie(session.token) }
+          { "Set-Cookie": makeSessionCookie(session.token, SESSION_MAX_AGE_SEC, isSecure) }
         );
         return;
       }
@@ -216,7 +218,7 @@ function createAppServer(db) {
           res,
           200,
           { user: { id: found.id, username: found.username } },
-          { "Set-Cookie": makeSessionCookie(session.token) }
+          { "Set-Cookie": makeSessionCookie(session.token, SESSION_MAX_AGE_SEC, isSecure) }
         );
         return;
       }
@@ -228,7 +230,7 @@ function createAppServer(db) {
           res,
           200,
           { ok: true },
-          { "Set-Cookie": makeSessionCookie("", 0) }
+          { "Set-Cookie": makeSessionCookie("", 0, isSecure) }
         );
         return;
       }
@@ -425,9 +427,11 @@ function createAppServer(db) {
       const status = err.status || 500;
       sendJson(res, status, { error: err.message || "Internal server error" });
     }
-  });
+  };
+}
 
-  return server;
+function createAppServer(db) {
+  return http.createServer(createRequestHandler(db));
 }
 
 if (require.main === module) {
@@ -454,4 +458,21 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createAppServer };
+let vercelHandlerPromise = null;
+
+async function vercelHandler(req, res) {
+  if (!vercelHandlerPromise) {
+    vercelHandlerPromise = (async () => {
+      const db = createDatabase();
+      await db.init();
+      return createRequestHandler(db);
+    })();
+  }
+  const handler = await vercelHandlerPromise;
+  return handler(req, res);
+}
+
+vercelHandler.createAppServer = createAppServer;
+vercelHandler.createRequestHandler = createRequestHandler;
+
+module.exports = vercelHandler;

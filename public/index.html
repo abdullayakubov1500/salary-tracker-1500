@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Домашний учёт финансов</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- SVG-спрайт (инлайновый, 24x24, stroke-width="1.8", stroke-linecap="round") -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="icon-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 20V11" />
+        <path d="M12 20V4" />
+        <path d="M19 20V8" />
+      </symbol>
+      <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+        <path d="M9.5 21v-6h5v6" />
+      </symbol>
+      <symbol id="icon-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+      </symbol>
+      <symbol id="icon-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="20" r="1.5" />
+        <circle cx="18" cy="20" r="1.5" />
+        <path d="M2.5 3.5h3l2.4 11.5a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7.5H6.5" />
+      </symbol>
+      <symbol id="icon-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 2l4 4-4 4" />
+        <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+        <path d="M7 22l-4-4 4-4" />
+        <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+      </symbol>
+      <symbol id="icon-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3" width="16" height="15" rx="3" />
+        <path d="M4 11h16" />
+        <path d="M8 18v2.5" />
+        <path d="M16 18v2.5" />
+        <circle cx="8" cy="14.5" r="1" />
+        <circle cx="16" cy="14.5" r="1" />
+      </symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+        <path d="M11 18h2" />
+      </symbol>
+      <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20.5s-7.5-4.7-9.2-9.2C1.5 7.9 4 4.5 7.4 4.5c2 0 3.6 1.1 4.6 2.6 1-1.5 2.6-2.6 4.6-2.6 3.4 0 5.9 3.4 4.6 6.8-1.7 4.5-9.2 9.2-9.2 9.2z" />
+      </symbol>
+      <symbol id="icon-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
+      </symbol>
+      <symbol id="icon-shirt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8.5 4L4 7l2.5 4 2-1v10h7V10l2 1L20 7l-4.5-3a3.5 3.5 0 0 1-7 0z" />
+      </symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5v-17z" />
+        <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+      </symbol>
+      <symbol id="icon-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z" />
+        <path d="M16 10h2.5a2.5 2.5 0 0 1 0 5H16" />
+        <path d="M7 4v2M11 4v2" />
+      </symbol>
+      <symbol id="icon-dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="5" cy="12" r="1.5" />
+        <circle cx="12" cy="12" r="1.5" />
+        <circle cx="19" cy="12" r="1.5" />
+      </symbol>
+      <symbol id="icon-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M3 12h18" />
+      </symbol>
+      <symbol id="icon-laptop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="11" rx="2" />
+        <path d="M2 19h20" />
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3z" />
+      </symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />
+      </symbol>
+      <symbol id="icon-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="8" width="18" height="4" rx="1" />
+        <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13" />
+        <path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z" />
+      </symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 14l-5-5 5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+      </symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19h16" />
+        <path d="M6 15l4-4 4 3 5-7" />
+        <path d="M16 7h3v3" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6L6 18M6 6l12 12" />
+      </symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12M7 11l5 5 5-5M4 20h16" />
+      </symbol>
+      <symbol id="icon-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+      </symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9l6 6 6-6" />
+      </symbol>
+      <symbol id="icon-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 6l-6 6 6 6" />
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6l6 6-6 6" />
+      </symbol>
+      <symbol id="icon-grip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" />
+        <circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" />
+        <circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12l5 5L20 7" />
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3L2 20h20L12 3z" />
+        <path d="M12 10v4M12 17h.01" />
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8h.01" />
+      </symbol>
+      <symbol id="icon-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2" />
+        <path d="M3 7h16a2 2 0 0 1 2 2v2h-5a2 2 0 0 0 0 4h5v2" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Фоновый слой -->
+  <div class="bg-layer" aria-hidden="true"></div>
+
+  <!-- Экран входа / регистрации (показывается неавторизованному пользователю) -->
+  <div id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg class="icon"><use href="#icon-logo"></use></svg>
+        </span>
+        <div>
+          <h1 class="auth-title">Домашний учёт финансов</h1>
+          <p class="auth-subtitle">Персональная база операций в Turso</p>
+        </div>
+      </div>
+
+      <div class="segmented segmented-full auth-tabs" role="tablist" aria-label="Режим авторизации">
+        <button type="button" id="auth-tab-login" class="seg-btn is-active" data-auth-mode="login" role="tab" aria-selected="true">Вход</button>
+        <button type="button" id="auth-tab-register" class="seg-btn" data-auth-mode="register" role="tab" aria-selected="false">Регистрация</button>
+      </div>
+
+      <form id="auth-form" class="tx-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="auth-username">Логин</label>
+          <input id="auth-username" type="text" class="control" placeholder="Минимум 3 символа" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="auth-password">Пароль</label>
+          <input id="auth-password" type="password" class="control" placeholder="Минимум 6 символов" autocomplete="current-password" required />
+        </div>
+        <div id="auth-error" class="auth-error" role="alert" hidden></div>
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary auth-submit">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Левый BI-сайдбар (desktop >= 1100px) -->
+    <aside class="bi-sidebar" aria-label="Боковая панель навигации и фильтров">
+      <a href="#home" class="brand sidebar-brand">
+        <span class="brand-badge" aria-hidden="true">
+          <svg class="icon"><use href="#icon-logo"></use></svg>
+        </span>
+        <span class="brand-title">Финансы</span>
+      </a>
+
+      <div class="sidebar-section">
+        <span class="sidebar-heading">Разделы</span>
+        <nav class="sidebar-nav" aria-label="Страницы приложения">
+          <a href="#home" class="nav-link is-active" data-page="home">Главная</a>
+          <a href="#transactions" class="nav-link" data-page="transactions">Транзакции</a>
+          <a href="#analytics" class="nav-link" data-page="analytics">Аналитика</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-heading">Тип операций</span>
+        <div class="slicer-grid slicer-grid-1" id="sidebar-type-slicers" role="group" aria-label="Быстрый фильтр по типу">
+          <button type="button" class="slicer-btn is-active" data-sidebar-type="all">Все</button>
+          <button type="button" class="slicer-btn" data-sidebar-type="income">Доходы</button>
+          <button type="button" class="slicer-btn" data-sidebar-type="expense">Расходы</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-heading">Месяц</span>
+        <div class="slicer-grid slicer-grid-2" id="sidebar-month-slicers" role="group" aria-label="Быстрый фильтр по месяцу"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-tools-row">
+          <label class="sr-only" for="currency-select">Валюта</label>
+          <select id="currency-select" class="control select-compact" aria-label="Валюта">
+            <option value="RUB">₽ RUB</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="KZT">₸ KZT</option>
+          </select>
+
+          <button type="button" id="theme-toggle" class="btn-icon" aria-label="Переключить тему" title="Переключить тему">
+            <svg class="icon theme-icon-sun"><use href="#icon-sun"></use></svg>
+            <svg class="icon theme-icon-moon"><use href="#icon-moon"></use></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-tools-row">
+          <div class="dropdown header-export-wrap" id="export-dropdown">
+            <button type="button" id="export-menu-btn" class="btn btn-secondary btn-sm" aria-haspopup="menu" aria-expanded="false">
+              <svg class="icon icon-sm"><use href="#icon-download"></use></svg>
+              <span>Экспорт</span>
+              <svg class="icon icon-sm"><use href="#icon-chevron-down"></use></svg>
+            </button>
+            <div class="dropdown-menu" id="export-menu" role="menu" hidden>
+              <button type="button" class="dropdown-item" role="menuitem" data-export="json">Экспорт JSON (бэкап)</button>
+              <button type="button" class="dropdown-item" role="menuitem" data-export="csv">Экспорт CSV (Excel)</button>
+            </div>
+          </div>
+
+          <button type="button" id="header-import-btn" class="btn btn-secondary btn-sm header-import-btn">
+            <svg class="icon icon-sm"><use href="#icon-upload"></use></svg>
+            <span>Импорт</span>
+          </button>
+        </div>
+
+        <div id="sidebar-user-box" class="sidebar-user-box" hidden>
+          <span id="sidebar-user-name" class="sidebar-user-name"></span>
+          <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">Выйти</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Правая рабочая область -->
+    <div class="workspace-col">
+      <!-- Мобильная шапка (< 1100px) -->
+      <header class="site-header" id="site-header">
+        <div class="header-inner">
+          <a href="#home" class="brand">
+            <span class="brand-badge" aria-hidden="true">
+              <svg class="icon"><use href="#icon-logo"></use></svg>
+            </span>
+            <span class="brand-title">Домашний учёт</span>
+          </a>
+
+          <div class="header-actions">
+            <span id="mobile-user-name" class="mobile-user-name" hidden></span>
+            <button type="button" id="mobile-logout-btn" class="btn btn-ghost btn-sm" hidden>Выйти</button>
+            <button type="button" id="mobile-theme-toggle" class="btn-icon" aria-label="Переключить тему" title="Переключить тему">
+              <svg class="icon theme-icon-sun"><use href="#icon-sun"></use></svg>
+              <svg class="icon theme-icon-moon"><use href="#icon-moon"></use></svg>
+            </button>
+            <button type="button" id="mobile-add-btn" class="btn btn-primary btn-sm">
+              <svg class="icon icon-sm"><use href="#icon-plus"></use></svg>
+              <span>Добавить</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <!-- Верхняя полоса заголовка (desktop) -->
+        <div class="workspace-topbar">
+          <div>
+            <h1 id="overview-heading" class="page-title">Бюджет доходов и расходов</h1>
+            <p id="current-date" class="page-subtitle"></p>
+          </div>
+          <button type="button" id="header-add-btn" class="btn btn-primary">
+            <svg class="icon"><use href="#icon-plus"></use></svg>
+            <span>Добавить операцию</span>
+          </button>
+        </div>
+
+        <!-- Мобильная навигация между страницами (< 1100px) -->
+        <nav class="mobile-nav" aria-label="Страницы приложения">
+          <a href="#home" class="mobile-nav-link is-active" data-page="home">Главная</a>
+          <a href="#transactions" class="mobile-nav-link" data-page="transactions">Транзакции</a>
+          <a href="#analytics" class="mobile-nav-link" data-page="analytics">Аналитика</a>
+        </nav>
+
+    <!-- Предупреждение о недоступности localStorage -->
+    <div id="storage-banner" class="storage-banner" role="alert" hidden>
+      <svg class="icon"><use href="#icon-alert"></use></svg>
+      <span>Хранилище недоступно: данные не сохранятся после закрытия вкладки</span>
+    </div>
+
+    <!-- Страница «Главная» -->
+    <section id="page-home" class="section page-view" data-page="home" aria-labelledby="overview-heading">
+      <div class="summary-grid">
+        <article class="summary-card bi-kpi-card anim-stagger" style="--stagger:0">
+          <div class="kpi-main">
+            <div class="kpi-left">
+              <span class="summary-label">Баланс</span>
+              <div id="card-balance-value" class="summary-value tabular-nums">0 ₽</div>
+            </div>
+            <svg id="kpi-spark-balance" class="kpi-spark" viewBox="0 0 88 36" aria-hidden="true"></svg>
+          </div>
+          <div class="kpi-foot">
+            <div class="kpi-track"><div id="kpi-bar-balance" class="kpi-fill is-blue" style="width:100%"></div></div>
+            <span id="card-balance-sub" class="kpi-pct tabular-nums">за всё время</span>
+          </div>
+        </article>
+
+        <article class="summary-card bi-kpi-card anim-stagger" style="--stagger:1">
+          <div class="kpi-main">
+            <div class="kpi-left">
+              <span class="summary-label">Доходы</span>
+              <div id="card-income-value" class="summary-value tabular-nums">0 ₽</div>
+            </div>
+            <div class="kpi-ring-wrap" aria-hidden="true">
+              <svg id="kpi-ring-income" class="kpi-ring" viewBox="0 0 44 44"></svg>
+              <span id="card-income-delta" class="kpi-ring-text tabular-nums">—</span>
+            </div>
+          </div>
+          <div class="kpi-foot">
+            <div class="kpi-track"><div id="kpi-bar-income" class="kpi-fill is-blue" style="width:75%"></div></div>
+            <span class="kpi-pct">период</span>
+          </div>
+        </article>
+
+        <article class="summary-card bi-kpi-card anim-stagger" style="--stagger:2">
+          <div class="kpi-main">
+            <div class="kpi-left">
+              <span class="summary-label">Расходы</span>
+              <div id="card-expense-value" class="summary-value tabular-nums">0 ₽</div>
+            </div>
+            <svg id="kpi-spark-expense" class="kpi-spark" viewBox="0 0 88 36" aria-hidden="true"></svg>
+          </div>
+          <div class="kpi-foot">
+            <div class="kpi-track"><div id="kpi-bar-expense" class="kpi-fill is-blue" style="width:65%"></div></div>
+            <span id="card-expense-delta" class="kpi-pct tabular-nums">—</span>
+          </div>
+        </article>
+
+        <article class="summary-card bi-kpi-card anim-stagger" style="--stagger:3">
+          <div class="kpi-main">
+            <div class="kpi-left">
+              <span class="summary-label">Норма сбережений</span>
+              <div id="card-savings-value" class="summary-value tabular-nums">—</div>
+            </div>
+            <svg id="kpi-spark-savings" class="kpi-spark" viewBox="0 0 88 36" aria-hidden="true"></svg>
+          </div>
+          <div class="kpi-foot">
+            <div class="kpi-track"><div id="card-savings-bar" class="kpi-fill is-coral"></div></div>
+            <span id="card-savings-badge" class="kpi-pct">маржа</span>
+          </div>
+        </article>
+      </div>
+
+      <p id="summary-status" class="summary-status" aria-live="polite"></p>
+
+      <!-- Последние операции на главной -->
+      <div class="card home-recent-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Последние операции</h2>
+            <span class="card-subtitle">недавние поступления и траты</span>
+          </div>
+          <div class="home-quick-links">
+            <a href="#transactions" class="btn btn-secondary btn-sm">Все транзакции →</a>
+            <a href="#analytics" class="btn btn-ghost btn-sm">Аналитика →</a>
+          </div>
+        </div>
+        <ul id="home-recent-list" class="home-recent-list"></ul>
+        <div id="home-recent-empty" class="chart-empty" hidden>Операций пока нет</div>
+      </div>
+    </section>
+
+    <!-- Страница «Транзакции» -->
+    <section id="page-transactions" class="section page-view" data-page="transactions" aria-labelledby="operations-heading" hidden>
+      <div class="section-head-inline">
+        <div>
+          <span class="eyebrow">Гроссбух</span>
+          <h2 id="operations-heading" class="section-title">Операции</h2>
+        </div>
+      </div>
+
+      <div class="operations-grid">
+        <!-- Левая sticky-форма (desktop >= 1100px) -->
+        <aside class="form-sidebar" id="desktop-form-sidebar" aria-label="Новая операция">
+          <div class="card form-card" id="desktop-form-card">
+            <div class="card-header">
+              <h3 class="card-title">Новая операция</h3>
+              <span class="kbd-hint" title="Горячая клавиша N">N</span>
+            </div>
+            <div id="desktop-form-host"></div>
+          </div>
+        </aside>
+
+        <!-- Правая колонка: гроссбух -->
+        <div class="card ledger-card">
+          <!-- Тулбар фильтров -->
+          <div class="ledger-toolbar">
+            <div class="search-box">
+              <svg class="icon search-icon"><use href="#icon-search"></use></svg>
+              <label class="sr-only" for="filter-search">Поиск по комментарию или категории</label>
+              <input
+                id="filter-search"
+                type="search"
+                class="control search-input"
+                placeholder="Поиск по комментарию или категории"
+                autocomplete="off"
+              />
+              <button type="button" id="search-clear-btn" class="search-clear" aria-label="Очистить поиск" hidden>
+                <svg class="icon icon-sm"><use href="#icon-x"></use></svg>
+              </button>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="segmented" id="filter-type-group" role="group" aria-label="Фильтр по типу операции">
+                <button type="button" class="seg-btn is-active" data-type="all" aria-pressed="true">Все</button>
+                <button type="button" class="seg-btn" data-type="income" aria-pressed="false">Доходы</button>
+                <button type="button" class="seg-btn" data-type="expense" aria-pressed="false">Расходы</button>
+              </div>
+
+              <label class="sr-only" for="filter-category">Категория</label>
+              <select id="filter-category" class="control">
+                <option value="all">Все категории</option>
+              </select>
+
+              <label class="sr-only" for="filter-month">Месяц</label>
+              <select id="filter-month" class="control">
+                <option value="all">Все месяцы</option>
+              </select>
+
+              <button type="button" id="reset-filters-btn" class="btn btn-ghost" hidden>
+                <svg class="icon icon-sm"><use href="#icon-x"></use></svg>
+                <span>Сбросить</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Сохранённые представления -->
+          <div class="views-bar" aria-label="Сохранённые представления">
+            <div id="saved-views-list" class="views-list"></div>
+            <button type="button" id="open-save-view-btn" class="chip chip-add">
+              <svg class="icon icon-sm"><use href="#icon-plus"></use></svg>
+              <span>Сохранить вид</span>
+            </button>
+            <form id="save-view-form" class="save-view-form" hidden novalidate>
+              <div class="save-view-input-wrap">
+                <label class="sr-only" for="save-view-name">Название вида</label>
+                <input id="save-view-name" type="text" maxlength="30" class="control control-sm" placeholder="Название вида" />
+                <span id="save-view-error" class="field-error" role="alert" hidden></span>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Сохранить</button>
+              <button type="button" id="cancel-save-view-btn" class="btn btn-ghost btn-sm">Отмена</button>
+            </form>
+          </div>
+
+          <!-- Панель массовых действий -->
+          <div id="bulk-bar" class="bulk-bar" hidden>
+            <span id="bulk-count" class="bulk-count">Выбрано: 0</span>
+            <div class="bulk-actions">
+              <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-sm">
+                <svg class="icon icon-sm"><use href="#icon-trash"></use></svg>
+                <span>Удалить</span>
+              </button>
+              <button type="button" id="bulk-clear-btn" class="btn btn-ghost btn-sm">Снять выделение</button>
+            </div>
+          </div>
+
+          <!-- Таблица операций -->
+          <div class="table-wrap" id="ledger-table-wrap">
+            <table class="ledger-table" id="ledger-table">
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input type="checkbox" id="select-all-checkbox" class="checkbox" aria-label="Выбрать все операции" />
+                  </th>
+                  <th class="col-date" aria-sort="descending">
+                    <button type="button" class="sort-btn is-active" data-sort="date">
+                      <span>Дата</span>
+                      <span class="sort-ind" aria-hidden="true">▼</span>
+                    </button>
+                  </th>
+                  <th class="col-category" aria-sort="none">
+                    <button type="button" class="sort-btn" data-sort="category">
+                      <span>Категория</span>
+                      <span class="sort-ind" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th class="col-comment">Комментарий</th>
+                  <th class="col-type">Тип</th>
+                  <th class="col-amount" aria-sort="none">
+                    <button type="button" class="sort-btn sort-btn-right" data-sort="amount">
+                      <span>Сумма</span>
+                      <span class="sort-ind" aria-hidden="true"></span>
+                    </button>
+                  </th>
+                  <th class="col-actions"><span class="sr-only">Действия</span></th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Пустые состояния -->
+          <div id="empty-no-data" class="empty-state" hidden>
+            <div class="empty-illustration" aria-hidden="true">
+              <svg class="icon icon-xl"><use href="#icon-wallet"></use></svg>
+            </div>
+            <h3>Операций пока нет</h3>
+            <p>Добавьте первый доход или расход, чтобы увидеть баланс и аналитику.</p>
+            <button type="button" id="empty-add-btn" class="btn btn-primary">
+              <svg class="icon"><use href="#icon-plus"></use></svg>
+              <span>Добавить первую</span>
+            </button>
+          </div>
+
+          <div id="empty-no-results" class="empty-state" hidden>
+            <div class="empty-illustration" aria-hidden="true">
+              <svg class="icon icon-xl"><use href="#icon-search"></use></svg>
+            </div>
+            <h3>Ничего не найдено</h3>
+            <p>Попробуйте изменить условия поиска или сбросить фильтры.</p>
+            <button type="button" id="empty-reset-btn" class="btn btn-secondary">Сбросить фильтры</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Страница «Аналитика» -->
+    <section id="page-analytics" class="section page-view" data-page="analytics" aria-labelledby="analytics-heading" hidden>
+      <div class="section-head-inline">
+        <div>
+          <span class="eyebrow">Аналитика</span>
+          <h2 id="analytics-heading" class="section-title">Структура и динамика</h2>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <!-- 1. Donut расходов -->
+        <article class="card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Расходы по категориям</h3>
+            <span class="card-subtitle">за выбранный период</span>
+          </div>
+          <div id="donut-wrap" class="donut-wrap">
+            <div class="donut-svg-box">
+              <svg id="donut-svg" class="donut-svg" viewBox="0 0 280 280" role="img" aria-label="Диаграмма расходов по категориям"></svg>
+              <div id="donut-center" class="donut-center">
+                <span class="donut-center-label">Расходы</span>
+                <span id="donut-total" class="donut-center-value tabular-nums">0 ₽</span>
+              </div>
+              <div id="donut-tooltip" class="chart-tooltip" hidden></div>
+            </div>
+            <ul id="donut-legend" class="donut-legend"></ul>
+          </div>
+          <div id="donut-empty" class="chart-empty" hidden>Нет расходов за выбранный период</div>
+        </article>
+
+        <!-- 2. Bar chart 6 месяцев -->
+        <article class="card chart-card">
+          <div class="card-header">
+            <h3 class="card-title">Доходы и расходы за 6 месяцев</h3>
+            <span class="card-subtitle">клик по месяцу фильтрует гроссбух</span>
+          </div>
+          <div id="bar-wrap" class="bar-wrap">
+            <svg id="bar-svg" class="bar-svg" viewBox="0 0 560 270" role="img" aria-label="График доходов и расходов за 6 месяцев"></svg>
+            <div id="bar-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+          <div class="bar-legend">
+            <span class="legend-item"><span class="legend-dot is-income"></span>Доходы</span>
+            <span class="legend-item"><span class="legend-dot is-expense"></span>Расходы</span>
+          </div>
+        </article>
+
+        <!-- 3. Топ категорий расходов -->
+        <article class="card chart-card chart-card-wide">
+          <div class="card-header">
+            <h3 class="card-title">Топ категорий расходов</h3>
+            <span class="card-subtitle">топ-5 за выбранный период</span>
+          </div>
+          <div id="top-categories-list" class="top-categories"></div>
+          <div id="top-categories-empty" class="chart-empty" hidden>Нет расходов за выбранный период</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Футер данных -->
+    <footer class="data-footer">
+      <div class="footer-info">
+        <p>Данные хранятся только в вашем браузере (localStorage). При очистке данных браузера история будет удалена.</p>
+        <p class="footer-meta">
+          <span id="footer-count">0 операций</span>
+          <span aria-hidden="true">·</span>
+          <span id="footer-saved-at">последнее сохранение: —</span>
+        </p>
+      </div>
+      <div class="footer-actions">
+        <button type="button" id="footer-export-json" class="btn btn-secondary btn-sm">Экспорт JSON</button>
+        <button type="button" id="footer-export-csv" class="btn btn-secondary btn-sm">Экспорт CSV</button>
+        <button type="button" id="footer-import-json" class="btn btn-secondary btn-sm">Импорт JSON</button>
+        <button type="button" id="footer-reset-demo" class="btn btn-ghost btn-sm">Сбросить демо-данные</button>
+      </div>
+    </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Мобильный FAB -->
+  <button type="button" id="fab-add" class="fab" aria-label="Добавить операцию">
+    <svg class="icon"><use href="#icon-plus"></use></svg>
+  </button>
+
+  <!-- Скрытый input для импорта JSON -->
+  <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+
+  <!-- Шаблон формы операции (переносится или рендерится в desktop-form-host / drawer) -->
+  <template id="tx-form-template">
+    <form class="tx-form" novalidate>
+      <div class="form-group">
+        <span class="form-label">Тип операции</span>
+        <div class="segmented segmented-full" role="group" aria-label="Тип операции">
+          <button type="button" class="seg-btn is-active" data-form-type="expense" aria-pressed="true">Расход</button>
+          <button type="button" class="seg-btn" data-form-type="income" aria-pressed="false">Доход</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-for="amount">Сумма</label>
+        <div class="amount-input-wrap">
+          <input
+            type="text"
+            inputmode="decimal"
+            name="amount"
+            class="control amount-input tabular-nums"
+            placeholder="0"
+            autocomplete="off"
+          />
+          <span class="amount-currency" data-currency-suffix>₽</span>
+        </div>
+        <span class="field-error" data-error="amount" role="alert" hidden></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-for="category">Категория</label>
+        <div class="category-select-wrap">
+          <span class="category-select-icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-dots"></use></svg>
+          </span>
+          <select name="category" class="control category-select"></select>
+        </div>
+        <span class="field-error" data-error="category" role="alert" hidden></span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-for="date">Дата</label>
+        <input type="date" name="date" class="control" required />
+        <span class="field-error" data-error="date" role="alert" hidden></span>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label class="form-label" data-for="comment">Комментарий</label>
+          <span class="char-counter tabular-nums" data-char-counter>0/200</span>
+        </div>
+        <input type="text" name="comment" maxlength="200" class="control" placeholder="Например: Аванс или Пятёрочка" />
+      </div>
+
+      <button type="submit" class="btn btn-submit is-expense">Добавить расход</button>
+    </form>
+  </template>
+
+  <!-- Drawer (детали / редактирование / мобильное добавление) -->
+  <div id="drawer-backdrop" class="backdrop" hidden>
+    <aside
+      id="drawer"
+      class="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      tabindex="-1"
+    >
+      <div class="drawer-header">
+        <h2 id="drawer-title" class="drawer-title">Операция</h2>
+        <button type="button" id="drawer-close-btn" class="btn-icon" aria-label="Закрыть панель">
+          <svg class="icon"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div id="drawer-details" class="drawer-details" hidden></div>
+        <div id="drawer-form-host" hidden></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-backdrop" class="backdrop backdrop-center" hidden>
+    <div
+      id="confirm-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-message"
+      tabindex="-1"
+    >
+      <h2 id="confirm-title" class="modal-title">Подтвердите действие</h2>
+      <p id="confirm-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel-btn" class="btn btn-secondary">Отмена</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn-danger">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Preview Modal -->
+  <div id="import-backdrop" class="backdrop backdrop-center" hidden>
+    <div
+      id="import-modal"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="import-title"
+      tabindex="-1"
+    >
+      <h2 id="import-title" class="modal-title">Импорт данных</h2>
+      <p id="import-count-text" class="modal-message"></p>
+      <div class="modal-actions modal-actions-wrap">
+        <button type="button" id="import-cancel-btn" class="btn btn-ghost">Отмена</button>
+        <button type="button" id="import-merge-btn" class="btn btn-secondary">Добавить к текущим</button>
+        <button type="button" id="import-replace-btn" class="btn btn-danger">Заменить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Контейнер тостов -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
