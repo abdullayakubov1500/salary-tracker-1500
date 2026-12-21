@@ -190,7 +190,33 @@
   // Слой хранения (localStorage + fallback in-memory)
   // =========================================================================
   let storageAvailable = true;
+  let backendEnabled = false;
   let lastSavedAt = null;
+
+  async function apiRequest(url, method = "GET", body = null) {
+    try {
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, opts);
+      if (res.status === 401 && backendEnabled) {
+        showAuthScreen();
+        throw new Error("Требуется авторизация");
+      }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `HTTP ${res.status}`);
+      }
+      lastSavedAt = new Date();
+      updateFooterMeta();
+      return await res.json();
+    } catch (err) {
+      showToast(`Ошибка синхронизации с сервером: ${err.message}`, "danger");
+      throw err;
+    }
+  }
 
   function setStorageBanner(visible) {
     const banner = document.getElementById("storage-banner");
@@ -328,6 +354,7 @@
   // Центральное состояние
   // =========================================================================
   const state = {
+    user: null,
     currentPage: "home",
     operations: [],
     views: [],
@@ -1650,6 +1677,9 @@
             updatedAt: nowTs
           };
           persistAll({ operations: true });
+          if (backendEnabled) {
+            apiRequest(`/api/operations/${encodeURIComponent(operation.id)}`, "PUT", state.operations[idx]).catch(() => {});
+          }
           render();
           showToast(
             `Операция обновлена: ${formatSignedMoney(amountMinor, currentType)} · ${category}`,
@@ -1673,6 +1703,9 @@
         state.formDefaults.type = currentType;
         state.formDefaults.date = dateVal;
         persistAll({ operations: true });
+        if (backendEnabled) {
+          apiRequest("/api/operations", "POST", newOp).catch(() => {});
+        }
         render();
 
         const label = currentType === "income" ? "Доход добавлен" : "Расход добавлен";
@@ -1838,19 +1871,31 @@
       state.operations = state.operations.filter((o) => !idSet.has(o.id));
       idSet.forEach((id) => state.selectedIds.delete(id));
       persistAll({ operations: true });
+      if (backendEnabled) {
+        if (ids.length === 1) {
+          apiRequest(`/api/operations/${encodeURIComponent(ids[0])}`, "DELETE").catch(() => {});
+        } else {
+          apiRequest("/api/operations/bulk-delete", "POST", { ids }).catch(() => {});
+        }
+      }
       render();
 
       showToast(`Удалено операций: ${snapshot.length}`, "info", {
         undoHandler: () => {
           // Восстанавливаем в исходные позиции
           const sortedSnap = [...snapshot].sort((a, b) => a.index - b.index);
+          const restoredList = [];
           sortedSnap.forEach(({ op, index }) => {
             if (!state.operations.some((o) => o.id === op.id)) {
               const targetIdx = Math.min(index, state.operations.length);
               state.operations.splice(targetIdx, 0, op);
+              restoredList.push(op);
             }
           });
           persistAll({ operations: true });
+          if (backendEnabled && restoredList.length > 0) {
+            apiRequest("/api/operations/restore", "POST", { operations: restoredList }).catch(() => {});
+          }
           render();
           showToast("Удаление отменено", "success");
         }
@@ -1882,6 +1927,9 @@
     state.operations.push(copy);
     state.flashId = copy.id;
     persistAll({ operations: true });
+    if (backendEnabled) {
+      apiRequest("/api/operations", "POST", copy).catch(() => {});
+    }
     render();
     showToast(`Операция продублирована: ${formatSignedMoney(copy.amountMinor, copy.type)}`, "success");
   }
@@ -2299,6 +2347,9 @@
     const toggleTheme = () => {
       applyTheme(state.settings.theme === "dark" ? "light" : "dark");
       persistAll({ settings: true });
+      if (backendEnabled) {
+        apiRequest("/api/settings", "PUT", state.settings).catch(() => {});
+      }
       render();
     };
     document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
@@ -2330,6 +2381,9 @@
     document.getElementById("currency-select").addEventListener("change", (e) => {
       state.settings.currency = e.target.value;
       persistAll({ settings: true });
+      if (backendEnabled) {
+        apiRequest("/api/settings", "PUT", state.settings).catch(() => {});
+      }
       document.querySelectorAll("[data-currency-suffix]").forEach((el) => {
         el.textContent = getCurrencySymbol();
       });
@@ -2401,8 +2455,17 @@
         title: "Сбросить демо-данные?",
         message: "Текущие операции будут заменены исходным набором демо-данных.",
         okText: "Сбросить",
-        onConfirm: () => {
-          state.operations = buildSeedOperations();
+        onConfirm: async () => {
+          if (backendEnabled) {
+            try {
+              const res = await apiRequest("/api/operations/reset-demo", "POST");
+              state.operations = res.operations;
+            } catch {
+              return;
+            }
+          } else {
+            state.operations = buildSeedOperations();
+          }
           state.selectedIds.clear();
           state.filters = { type: "all", category: "all", month: "all", query: "" };
           document.getElementById("filter-search").value = "";
@@ -2591,6 +2654,9 @@
       state.views.push(newView);
       state.activeViewId = newView.id;
       persistAll({ views: true });
+      if (backendEnabled) {
+        apiRequest("/api/views", "POST", newView).catch(() => {});
+      }
       closeSaveViewForm();
       renderSavedViews();
       showToast(`Вид «${newView.name}» сохранён`, "success");
@@ -2622,22 +2688,34 @@
       } else if (action === "move-left" && idx > 0) {
         [state.views[idx - 1], state.views[idx]] = [state.views[idx], state.views[idx - 1]];
         persistAll({ views: true });
+        if (backendEnabled) {
+          apiRequest("/api/views/reorder", "PUT", { ids: state.views.map((v) => v.id) }).catch(() => {});
+        }
         renderSavedViews();
       } else if (action === "move-right" && idx < state.views.length - 1) {
         [state.views[idx + 1], state.views[idx]] = [state.views[idx], state.views[idx + 1]];
         persistAll({ views: true });
+        if (backendEnabled) {
+          apiRequest("/api/views/reorder", "PUT", { ids: state.views.map((v) => v.id) }).catch(() => {});
+        }
         renderSavedViews();
       } else if (action === "delete-view") {
         const removed = state.views[idx];
         state.views.splice(idx, 1);
         if (state.activeViewId === viewId) state.activeViewId = null;
         persistAll({ views: true });
+        if (backendEnabled) {
+          apiRequest(`/api/views/${encodeURIComponent(viewId)}`, "DELETE").catch(() => {});
+        }
         renderSavedViews();
         showToast(`Вид «${removed.name}» удалён`, "info", {
           undoHandler: () => {
             if (!state.views.some((v) => v.id === removed.id)) {
               state.views.splice(Math.min(idx, state.views.length), 0, removed);
               persistAll({ views: true });
+              if (backendEnabled) {
+                apiRequest("/api/views/restore", "POST", { view: removed }).catch(() => {});
+              }
               renderSavedViews();
             }
           }
@@ -2676,6 +2754,9 @@
       const [moved] = state.views.splice(fromIdx, 1);
       state.views.splice(toIdx, 0, moved);
       persistAll({ views: true });
+      if (backendEnabled) {
+        apiRequest("/api/views/reorder", "PUT", { ids: state.views.map((v) => v.id) }).catch(() => {});
+      }
       renderSavedViews();
     });
     viewsList.addEventListener("dragend", () => {
@@ -2713,8 +2794,24 @@
     });
     importModal.addEventListener("keydown", (e) => trapFocus(e, importModal));
 
-    document.getElementById("import-merge-btn").addEventListener("click", () => {
+    document.getElementById("import-merge-btn").addEventListener("click", async () => {
       if (!pendingImportOps) return;
+      if (backendEnabled) {
+        try {
+          const res = await apiRequest("/api/operations/import", "POST", {
+            mode: "merge",
+            operations: pendingImportOps
+          });
+          state.operations = res.operations;
+          persistAll({ operations: true });
+          closeImportModal();
+          render();
+          showToast(`Добавлено новых операций: ${res.added}`, "success");
+        } catch {
+          // ошибка уже показана в apiRequest
+        }
+        return;
+      }
       const existingIds = new Set(state.operations.map((o) => o.id));
       let added = 0;
       for (const op of pendingImportOps) {
@@ -2738,12 +2835,24 @@
         title: "Заменить все операции?",
         message: `Текущие операции будут удалены и заменены на ${opsToApply.length} из файла.`,
         okText: "Заменить всё",
-        onConfirm: () => {
-          state.operations = opsToApply;
+        onConfirm: async () => {
+          if (backendEnabled) {
+            try {
+              const res = await apiRequest("/api/operations/import", "POST", {
+                mode: "replace",
+                operations: opsToApply
+              });
+              state.operations = res.operations;
+            } catch {
+              return;
+            }
+          } else {
+            state.operations = opsToApply;
+          }
           state.selectedIds.clear();
           persistAll({ operations: true });
           render();
-          showToast(`Данные заменены: загружено ${opsToApply.length} операций`, "success");
+          showToast(`Данные заменены: загружено ${state.operations.length} операций`, "success");
         }
       });
     });
@@ -2807,11 +2916,189 @@
   // =========================================================================
   // Запуск
   // =========================================================================
-  document.addEventListener("DOMContentLoaded", () => {
+  function showAuthScreen() {
+    state.user = null;
+    state.operations = [];
+    state.views = [];
+    state.selectedIds.clear();
+    document.getElementById("app-shell").hidden = true;
+    document.getElementById("auth-screen").hidden = false;
+    const userInput = document.getElementById("auth-username");
+    if (userInput) userInput.focus();
+  }
+
+  function showAppForUser(user) {
+    state.user = user || null;
+    document.getElementById("auth-screen").hidden = true;
+    document.getElementById("app-shell").hidden = false;
+
+    const sideBox = document.getElementById("sidebar-user-box");
+    const sideName = document.getElementById("sidebar-user-name");
+    const mobName = document.getElementById("mobile-user-name");
+    const mobLogout = document.getElementById("mobile-logout-btn");
+
+    if (user) {
+      if (sideBox) sideBox.hidden = false;
+      if (sideName) sideName.textContent = `@${user.username}`;
+      if (mobName) {
+        mobName.textContent = `@${user.username}`;
+        mobName.hidden = false;
+      }
+      if (mobLogout) mobLogout.hidden = false;
+    } else {
+      if (sideBox) sideBox.hidden = true;
+      if (mobName) mobName.hidden = true;
+      if (mobLogout) mobLogout.hidden = true;
+    }
+  }
+
+  function bindAuthEvents() {
+    let authMode = "login";
+    const tabLogin = document.getElementById("auth-tab-login");
+    const tabReg = document.getElementById("auth-tab-register");
+    const form = document.getElementById("auth-form");
+    const userInput = document.getElementById("auth-username");
+    const passInput = document.getElementById("auth-password");
+    const errBox = document.getElementById("auth-error");
+    const submitBtn = document.getElementById("auth-submit-btn");
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isLogin = mode === "login";
+      tabLogin.classList.toggle("is-active", isLogin);
+      tabLogin.setAttribute("aria-selected", String(isLogin));
+      tabReg.classList.toggle("is-active", !isLogin);
+      tabReg.setAttribute("aria-selected", String(!isLogin));
+      submitBtn.textContent = isLogin ? "Войти" : "Создать аккаунт";
+      passInput.autocomplete = isLogin ? "current-password" : "new-password";
+      errBox.hidden = true;
+      errBox.textContent = "";
+    }
+
+    tabLogin.addEventListener("click", () => setAuthMode("login"));
+    tabReg.addEventListener("click", () => setAuthMode("register"));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.hidden = true;
+      errBox.textContent = "";
+
+      const username = userInput.value.trim();
+      const password = passInput.value;
+
+      if (username.length < 3 || /\s/.test(username)) {
+        errBox.textContent = "Логин должен быть от 3 символов без пробелов";
+        errBox.hidden = false;
+        userInput.focus();
+        return;
+      }
+      if (password.length < 6) {
+        errBox.textContent = "Пароль должен содержать минимум 6 символов";
+        errBox.hidden = false;
+        passInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errBox.textContent = data.error || "Ошибка авторизации";
+          errBox.hidden = false;
+          return;
+        }
+
+        const stateRes = await fetch("/api/state", { headers: { Accept: "application/json" } });
+        if (!stateRes.ok) {
+          throw new Error("Не удалось загрузить данные пользователя");
+        }
+        const stateData = await stateRes.json();
+        applyBackendState(stateData);
+        showAppForUser(stateData.user || data.user);
+        passInput.value = "";
+        render();
+        showToast(
+          authMode === "login" ? `Добро пожаловать, ${username}!` : `Аккаунт ${username} создан`,
+          "success"
+        );
+      } catch (err) {
+        errBox.textContent = err.message || "Ошибка сети";
+        errBox.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    const handleLogout = async () => {
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch {
+        // ignore network error on logout
+      }
+      showAuthScreen();
+    };
+    const logoutBtn = document.getElementById("logout-btn");
+    const mobLogoutBtn = document.getElementById("mobile-logout-btn");
+    if (logoutBtn) logoutBtn.addEventListener("click", handleLogout);
+    if (mobLogoutBtn) mobLogoutBtn.addEventListener("click", handleLogout);
+  }
+
+  function applyBackendState(data) {
+    backendEnabled = true;
+    state.operations = Array.isArray(data.operations) ? data.operations : [];
+    state.views = Array.isArray(data.views) ? data.views : [];
+    if (data.settings) {
+      if (data.settings.theme === "light" || data.settings.theme === "dark") {
+        state.settings.theme = data.settings.theme;
+      }
+      if (CURRENCIES[data.settings.currency]) {
+        state.settings.currency = data.settings.currency;
+      }
+    }
+    applyTheme(state.settings.theme);
+    document.getElementById("currency-select").value = state.settings.currency;
+    lastSavedAt = new Date();
+  }
+
+  async function initBackendOrLocal() {
+    if (window.location.protocol !== "file:") {
+      try {
+        const res = await fetch("/api/state", { headers: { Accept: "application/json" } });
+        if (res.status === 401) {
+          backendEnabled = true;
+          showAuthScreen();
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.operations)) {
+            applyBackendState(data);
+            showAppForUser(data.user);
+            return;
+          }
+        }
+      } catch {
+        // Fallback на localStorage
+      }
+    }
     loadInitialState();
+    showAppForUser(null);
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    bindAuthEvents();
     renderDesktopForm();
     bindGlobalEvents();
     setupRouter();
-    render();
+    await initBackendOrLocal();
+    if (!document.getElementById("app-shell").hidden) {
+      render();
+    }
   });
 })();

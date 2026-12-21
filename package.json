@@ -1,0 +1,15 @@
+{
+  "name": "salary-tracker-1500",
+  "version": "1.0.0",
+  "description": "Домашний учёт финансов — веб-приложение на Node.js + SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
+  }
+}
